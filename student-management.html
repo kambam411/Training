@@ -36,49 +36,19 @@
             <!-- Student rows will be added here dynamically -->
         </tbody>
     </table>
+    <script src="src/studentManager.js"></script>
     <script>
         const form = document.getElementById('student-form');
         const tableBody = document.getElementById('student-table').getElementsByTagName('tbody')[0];
-        let students = [];
+        const manager = new StudentManager(tableBody);
 
         form.addEventListener('submit', function(e) {
             e.preventDefault();
             const name = document.getElementById('student-name').value;
             const age = document.getElementById('student-age').value;
-            addStudent(name, age);
+            manager.addStudent(name, age);
             form.reset();
         });
-
-        function addStudent(name, age) {
-            const student = { name, age };
-            students.push(student);
-            renderStudents();
-        }
-
-        function renderStudents() {
-            tableBody.innerHTML = '';
-            students.forEach((student, index) => {
-                const row = tableBody.insertRow();
-                row.insertCell(0).textContent = student.name;
-                row.insertCell(1).textContent = student.age;
-                const actionsCell = row.insertCell(2);
-                actionsCell.innerHTML = `<button onclick="editStudent(${index})">Edit</button> <button onclick="deleteStudent(${index})">Delete</button>`;
-            });
-        }
-
-        function editStudent(index) {
-            const name = prompt('Enter new name:', students[index].name);
-            const age = prompt('Enter new age:', students[index].age);
-            if (name && age) {
-                students[index] = { name, age };
-                renderStudents();
-            }
-        }
-
-        function deleteStudent(index) {
-            students.splice(index, 1);
-            renderStudents();
-        }
     </script>
 </body>
 </html>
