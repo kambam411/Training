@@ -11,6 +11,24 @@
         th { background-color: #f2f2f2; }
         button { margin-top: 10px; }
         .form-container { margin-top: 20px; }
+        .error-message {
+            color: #d32f2f;
+            background: #fdecea;
+            border: 1px solid #f5c6cb;
+            padding: 8px 12px;
+            border-radius: 4px;
+            margin-top: 8px;
+            display: none;
+        }
+        .success-message {
+            color: #1b5e20;
+            background: #e8f5e9;
+            border: 1px solid #c8e6c9;
+            padding: 8px 12px;
+            border-radius: 4px;
+            margin-top: 8px;
+            display: none;
+        }
     </style>
 </head>
 <body>
@@ -19,11 +37,14 @@
         <h2>Add Student</h2>
         <form id="student-form">
             <input type="text" id="student-name" placeholder="Enter student name" required />
-            <input type="text" id="student-age" placeholder="Enter student age" required />
+            <input type="number" id="student-age" placeholder="Enter student age" min="1" max="150" required />
             <button type="submit">Add Student</button>
         </form>
+        <div id="form-error" class="error-message"></div>
+        <div id="form-success" class="success-message"></div>
     </div>
     <h2>Student List</h2>
+    <div id="action-error" class="error-message"></div>
     <table id="student-table">
         <thead>
             <tr>
@@ -39,45 +60,147 @@
     <script>
         const form = document.getElementById('student-form');
         const tableBody = document.getElementById('student-table').getElementsByTagName('tbody')[0];
+        const formError = document.getElementById('form-error');
+        const formSuccess = document.getElementById('form-success');
+        const actionError = document.getElementById('action-error');
         let students = [];
+
+        function showError(element, message) {
+            element.textContent = message;
+            element.style.display = 'block';
+            setTimeout(function() { element.style.display = 'none'; }, 5000);
+        }
+
+        function showSuccess(element, message) {
+            element.textContent = message;
+            element.style.display = 'block';
+            setTimeout(function() { element.style.display = 'none'; }, 3000);
+        }
+
+        function validateName(name) {
+            if (!name || !name.trim()) {
+                return 'Student name cannot be empty.';
+            }
+            if (name.trim().length > 100) {
+                return 'Student name must be 100 characters or fewer.';
+            }
+            return null;
+        }
+
+        function validateAge(age) {
+            var parsed = Number(age);
+            if (age === '' || age === null || age === undefined) {
+                return 'Student age is required.';
+            }
+            if (isNaN(parsed) || !Number.isInteger(parsed)) {
+                return 'Student age must be a whole number.';
+            }
+            if (parsed < 1 || parsed > 150) {
+                return 'Student age must be between 1 and 150.';
+            }
+            return null;
+        }
+
+        function validateIndex(index) {
+            if (typeof index !== 'number' || isNaN(index) || index < 0 || index >= students.length) {
+                return 'Invalid student index. The student list may have changed.';
+            }
+            return null;
+        }
 
         form.addEventListener('submit', function(e) {
             e.preventDefault();
-            const name = document.getElementById('student-name').value;
-            const age = document.getElementById('student-age').value;
-            addStudent(name, age);
+            var name = document.getElementById('student-name').value;
+            var age = document.getElementById('student-age').value;
+
+            var nameError = validateName(name);
+            if (nameError) {
+                showError(formError, nameError);
+                return;
+            }
+
+            var ageError = validateAge(age);
+            if (ageError) {
+                showError(formError, ageError);
+                return;
+            }
+
+            addStudent(name.trim(), Number(age));
             form.reset();
+            showSuccess(formSuccess, 'Student added successfully.');
         });
 
         function addStudent(name, age) {
-            const student = { name, age };
+            var student = { name: name, age: age };
             students.push(student);
             renderStudents();
         }
 
         function renderStudents() {
             tableBody.innerHTML = '';
-            students.forEach((student, index) => {
-                const row = tableBody.insertRow();
+            students.forEach(function(student, index) {
+                var row = tableBody.insertRow();
                 row.insertCell(0).textContent = student.name;
                 row.insertCell(1).textContent = student.age;
-                const actionsCell = row.insertCell(2);
-                actionsCell.innerHTML = `<button onclick="editStudent(${index})">Edit</button> <button onclick="deleteStudent(${index})">Delete</button>`;
+                var actionsCell = row.insertCell(2);
+                var editBtn = document.createElement('button');
+                editBtn.textContent = 'Edit';
+                editBtn.addEventListener('click', function() { editStudent(index); });
+                var deleteBtn = document.createElement('button');
+                deleteBtn.textContent = 'Delete';
+                deleteBtn.addEventListener('click', function() { deleteStudent(index); });
+                actionsCell.appendChild(editBtn);
+                actionsCell.appendChild(document.createTextNode(' '));
+                actionsCell.appendChild(deleteBtn);
             });
         }
 
         function editStudent(index) {
-            const name = prompt('Enter new name:', students[index].name);
-            const age = prompt('Enter new age:', students[index].age);
-            if (name && age) {
-                students[index] = { name, age };
-                renderStudents();
+            var indexError = validateIndex(index);
+            if (indexError) {
+                showError(actionError, indexError);
+                return;
             }
+
+            var name = prompt('Enter new name:', students[index].name);
+            if (name === null) {
+                return;
+            }
+            var nameError = validateName(name);
+            if (nameError) {
+                showError(actionError, nameError);
+                return;
+            }
+
+            var age = prompt('Enter new age:', students[index].age);
+            if (age === null) {
+                return;
+            }
+            var ageError = validateAge(age);
+            if (ageError) {
+                showError(actionError, ageError);
+                return;
+            }
+
+            students[index] = { name: name.trim(), age: Number(age) };
+            renderStudents();
+            showSuccess(formSuccess, 'Student updated successfully.');
         }
 
         function deleteStudent(index) {
+            var indexError = validateIndex(index);
+            if (indexError) {
+                showError(actionError, indexError);
+                return;
+            }
+
+            if (!confirm('Are you sure you want to delete "' + students[index].name + '"?')) {
+                return;
+            }
+
             students.splice(index, 1);
             renderStudents();
+            showSuccess(formSuccess, 'Student deleted successfully.');
         }
     </script>
 </body>
