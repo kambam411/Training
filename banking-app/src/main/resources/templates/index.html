@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Open a Bank Account</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            margin: 0;
+            padding: 40px 20px;
+            color: #333;
+        }
+        .container { max-width: 900px; margin: 0 auto; }
+        h1 { color: #fff; text-align: center; margin-bottom: 30px; }
+        .card {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+        h2 { margin-top: 0; color: #1e3c72; }
+        label { display: block; margin: 14px 0 6px; font-weight: 600; }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+        .field-error { color: #c0392b; font-size: 13px; margin-top: 4px; }
+        button {
+            margin-top: 20px;
+            background: #1e3c72;
+            color: #fff;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button:hover { background: #2a5298; }
+        .alert { padding: 12px 16px; border-radius: 6px; margin-bottom: 20px; }
+        .alert-success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .alert-error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { border: 1px solid #e0e0e0; padding: 10px; text-align: left; font-size: 14px; }
+        th { background: #f2f5fa; color: #1e3c72; }
+        .empty { color: #888; font-style: italic; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Online Banking &mdash; Account Opening</h1>
+
+    <div class="card">
+        <h2>Open a New Account</h2>
+
+        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+        <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+        <form th:action="@{/accounts}" th:object="${accountRequest}" method="post">
+            <label for="fullName">Full Name</label>
+            <input type="text" id="fullName" th:field="*{fullName}" placeholder="Jane Doe"/>
+            <div class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+
+            <label for="email">Email</label>
+            <input type="text" id="email" th:field="*{email}" placeholder="jane@example.com"/>
+            <div class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+
+            <label for="phone">Phone</label>
+            <input type="text" id="phone" th:field="*{phone}" placeholder="+14155550123"/>
+            <div class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+
+            <label for="nationalId">National ID</label>
+            <input type="text" id="nationalId" th:field="*{nationalId}" placeholder="AB12345"/>
+            <div class="field-error" th:if="${#fields.hasErrors('nationalId')}" th:errors="*{nationalId}"></div>
+
+            <label for="accountType">Account Type</label>
+            <select id="accountType" th:field="*{accountType}">
+                <option value="" disabled>-- Select --</option>
+                <option th:each="type : ${accountTypes}" th:value="${type}" th:text="${type}"></option>
+            </select>
+            <div class="field-error" th:if="${#fields.hasErrors('accountType')}" th:errors="*{accountType}"></div>
+
+            <label for="initialDeposit">Initial Deposit</label>
+            <input type="text" id="initialDeposit" th:field="*{initialDeposit}" placeholder="100.00"/>
+            <div class="field-error" th:if="${#fields.hasErrors('initialDeposit')}" th:errors="*{initialDeposit}"></div>
+
+            <button type="submit">Open Account</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>Existing Accounts</h2>
+        <p class="empty" th:if="${accounts.isEmpty()}">No accounts opened yet.</p>
+        <table th:unless="${accounts.isEmpty()}">
+            <thead>
+            <tr>
+                <th>Account #</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Type</th>
+                <th>Deposit</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="account : ${accounts}">
+                <td th:text="${account.accountNumber}"></td>
+                <td th:text="${account.fullName}"></td>
+                <td th:text="${account.email}"></td>
+                <td th:text="${account.accountType}"></td>
+                <td th:text="${account.initialDeposit}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>
